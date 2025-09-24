@@ -3,15 +3,13 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { uptime } from 'process';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  await app.listen(3000);
 
   const configService = app.get(ConfigService);
   app.enableCors(configService.get('cors'));
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('v0');
   const config = new DocumentBuilder()
     .setTitle('CloseAdvice')
     .setDescription('ask advice for your books and series from yours relatives')
@@ -21,7 +19,7 @@ async function bootstrap() {
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/swagger', app, document);
-
+  app.enableShutdownHooks();
   await app.listen(4000);
 }
 
